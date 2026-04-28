@@ -5,6 +5,11 @@
 # @Software: PyCharm
 
 import sys,os
+
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.insert(0, parent_dir)
+
 from PyQt5.QtWidgets import QApplication,QMainWindow
 from gui.ui.Qmywindow import MyWindow
 
