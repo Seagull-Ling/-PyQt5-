@@ -11,7 +11,7 @@ from PyQt5.QtWidgets import QMainWindow,QApplication,QMessageBox
 from PyQt5.QtCore import QDate,pyqtSlot
 import pyqtgraph as pg
 import talib
-import fbprophet
+import prophet
 import matplotlib.pyplot as plt
 
 from gui.ui.newwindow import Ui_MainWindow
@@ -648,7 +648,7 @@ class MyWindow(QMainWindow):
         self.stringaxis.setTicks([self.xdict.items()])
         self.plt4.getAxis('bottom').setTicks([self.xdict.items()])
 
-        k, d, j = kdj(self.df1['Low'], self.df1['High'], self.df1['Close'])
+        k, d, j = kdj(self.df['Low'], self.df['High'], self.df['Close'])
         self.plt5.plot(k, pen='r')
         self.plt5.plot(d, pen='b')
         self.plt5.plot(j, pen='y')
@@ -844,7 +844,7 @@ class MyWindow(QMainWindow):
         data = {"ds": date, "y": close}
         data = pd.DataFrame(data)
 
-        model = fbprophet.Prophet(changepoint_prior_scale=0.05, daily_seasonality=True)
+        model = prophet.Prophet(changepoint_prior_scale=0.05, daily_seasonality=True)
         model.fit(data)
         # print(model)
         forccast_df = model.make_future_dataframe(periods=int(day), freq='D')
