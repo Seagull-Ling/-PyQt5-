@@ -67,6 +67,12 @@ class MyWindow(QMainWindow):
         self.draw_Shangzheng_K_line()
         self.draw_Shangzheng_MACD()
 
+        # 初始化日期变量
+        self.Startdate = self.ui.StartDataEdit.date().toString("yyyy-MM-dd")
+        self.Enddate = self.ui.EndDataEdit.date().toString("yyyy-MM-dd")
+        self.Startdate2 = self.ui.StartDataEdit_2.date().toString("yyyy-MM-dd")
+        self.Enddate2 = self.ui.EndDataEdit_2.date().toString("yyyy-MM-dd")
+        
         # 鼠标交互信号
         self.move_slot1 = pg.SignalProxy(self.plt1.scene().sigMouseMoved, rateLimit=60, slot=self.mousemove1)
         self.move_slot2 = pg.SignalProxy(self.plt1.scene().sigMouseMoved, rateLimit=60, slot=self.mousemove2)
@@ -808,29 +814,59 @@ class MyWindow(QMainWindow):
 
     @pyqtSlot()
     def on_Selectbtn_2_clicked(self):
-        code = self.ui.lineEdit_2.text()
-        df = getdata3(code,self.Startdate2,self.Enddate2)
-        model = pandasModel(df)
-        self.ui.tableView.setModel(model)
+        try:
+            code = self.ui.lineEdit_2.text().strip()
+            if not code:
+                self.messageDialog('警告', '请输入股票代码')
+                return
+            
+            print(f"正在查询股票代码: {code}, 日期范围: {self.Startdate2} 到 {self.Enddate2}")
+            
+            df = getdata3(code, self.Startdate2, self.Enddate2)
+            
+            if df is None or df.empty:
+                self.messageDialog('警告', f'未找到股票代码 {code} 的数据，请检查股票代码是否正确')
+                return
+            
+            print(f"查询到 {len(df)} 条数据")
+            
+            model = pandasModel(df)
+            self.ui.tableView.setModel(model)
 
-        data = getdata3(code,self.Startdate2,self.Enddate2)
-        data['涨跌幅'] = data['涨跌幅'].values.astype(np.float)
-        close_mean = data['收盘价'].mean()
-        open_mean = data['开盘价'].mean()
-        high_mean = data['最高价'].mean()
-        low_mean = data['最低价'].mean()
-        pchg_mean = (data['收盘价'].values[1] - data['收盘价'].values[-1])/data['收盘价'].values[-1]
-        turnover_mean = data['换手率'].mean()
-        volums_mean = data['成交量'].mean()
-        print(pchg_mean)
-
-        self.ui.CloseText.setText("%.10f" %close_mean)
-        self.ui.OpenText.setText("%.10f" %open_mean)
-        self.ui.HighText.setText("%.10f" %high_mean)
-        self.ui.LowText.setText("%.10f" %low_mean)
-        self.ui.P_ChgText.setText("%.2f%%" % (pchg_mean * 100))
-        self.ui.TurnoverText.setText("%.2f%%" % (turnover_mean * 100))
-        self.ui.VolumsText.setText("%.0f" %volums_mean)
+            data = df.copy()
+            
+            if '涨跌幅' in data.columns:
+                try:
+                    data['涨跌幅'] = data['涨跌幅'].values.astype(float)
+                except Exception as e:
+                    print(f"涨跌幅转换出错: {e}")
+            
+            close_mean = data['收盘价'].mean() if '收盘价' in data.columns else 0
+            open_mean = data['开盘价'].mean() if '开盘价' in data.columns else 0
+            high_mean = data['最高价'].mean() if '最高价' in data.columns else 0
+            low_mean = data['最低价'].mean() if '最低价' in data.columns else 0
+            
+            if len(data) >= 2:
+                pchg_mean = (data['收盘价'].values[1] - data['收盘价'].values[-1]) / data['收盘价'].values[-1]
+            else:
+                pchg_mean = 0
+            
+            turnover_mean = data['换手率'].mean() if '换手率' in data.columns else 0
+            volums_mean = data['成交量'].mean() if '成交量' in data.columns else 0
+            
+            self.ui.CloseText.setText("%.10f" % close_mean)
+            self.ui.OpenText.setText("%.10f" % open_mean)
+            self.ui.HighText.setText("%.10f" % high_mean)
+            self.ui.LowText.setText("%.10f" % low_mean)
+            self.ui.P_ChgText.setText("%.2f%%" % (pchg_mean * 100))
+            self.ui.TurnoverText.setText("%.2f%%" % (turnover_mean * 100))
+            self.ui.VolumsText.setText("%.0f" % volums_mean)
+            
+        except Exception as e:
+            print(f"查询出错: {e}")
+            import traceback
+            traceback.print_exc()
+            self.messageDialog('错误', f'查询数据时出错: {str(e)}')
 
     @pyqtSlot()
     def on_pushButton_clicked(self):

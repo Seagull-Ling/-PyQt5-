@@ -76,7 +76,7 @@ def getdata(stockcode, start, end):
     
     df = df[(df['日期'] >= start_date) & (df['日期'] <= end_date)]
     
-    df = df[~df['成交量'].astype(str) != '0']
+    df = df[df['成交量'].astype(str) != '0']
     
     columns_to_drop = ['股票代码', '前收盘', '涨跌额', '涨跌幅', '换手率',
                       '成交金额', '总市值', '流通市值']
@@ -185,7 +185,7 @@ def getdata3(stockcode, start, end):
     
     df = df[(df['日期'] >= start_date) & (df['日期'] <= end_date)]
     
-    df = df[~df['成交量'].astype(str) != '0']
+    df = df[df['成交量'].astype(str) != '0']
     
     return df
 
